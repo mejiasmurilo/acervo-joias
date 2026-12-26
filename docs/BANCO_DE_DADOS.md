@@ -1,6 +1,6 @@
 # Banco de dados
 
-PostgreSQL 17 no Supabase. Migrações em `supabase/migrations/`, aplicadas em ordem: 1 estrutura inicial, 2 fotos, 3 estoque e erros, 4 Excel, 5 rotatividade e compras, 6 equipe.
+PostgreSQL 17 no Supabase. Migrações em `backend/supabase/migrations/`, aplicadas em ordem: 1 estrutura inicial, 2 fotos, 3 estoque e erros, 4 Excel, 5 rotatividade e compras, 6 equipe.
 
 ## Relacionamentos
 
@@ -150,12 +150,12 @@ Nenhum perfil pode apagar dados: produtos e cadastros são arquivados ou desativ
   - **Custo estimado:** quantidade × último custo de compra.
   - **Sazonalidade:** ainda não entra na conta, porque são precisos 12 meses de histórico. Está anotada na própria view como atalho a rever.
 - **`analise_estoque()`:** devolve a sugestão de compras para as telas do app. É só da Administração e da Gerência: qualquer outro perfil recebe "Só a administração e a gerência veem a análise de estoque". Não é liberada para `anon`.
-- **Datas recuadas nos dados de teste:** `dev/seed.sql` desliga os gatilhos por um instante (`session_replication_role = replica`) para espalhar as vendas fictícias por 120 dias. Isso só existe no ambiente local e nunca vai para o Supabase.
+- **Datas recuadas nos dados de teste:** `backend/dev/seed.sql` desliga os gatilhos por um instante (`session_replication_role = replica`) para espalhar as vendas fictícias por 120 dias. Isso só existe no ambiente local e nunca vai para o Supabase.
 
 ## Equipe (migração 6)
 - `contas_de_acesso()`: só para o Administrador. Lista as contas de login com o perfil de cada uma; as convidadas que ainda não têm perfil vêm primeiro. É a única forma de o app ver os e-mails da equipe.
 - Trava do último administrador: depois de cada alteração em `perfis`, o banco confere se sobrou pelo menos um administrador ativo. Se não sobrou, desfaz a alteração com a mensagem "O sistema precisa de pelo menos um administrador ativo…".
-- Os testes da Etapa 7 (`tests/implantacao.test.js`) também varrem o banco: toda tabela tem RLS, nenhum privilégio para `anon` ou `PUBLIC`, e sem login só a função do Excel pode ser chamada.
+- Os testes da Etapa 7 (`backend/tests/implantacao.test.js`) também varrem o banco: toda tabela tem RLS, nenhum privilégio para `anon` ou `PUBLIC`, e sem login só a função do Excel pode ser chamada.
 
 ## Ainda não incluído
 - Sazonalidade na sugestão de compras (depois de 12 meses de histórico).

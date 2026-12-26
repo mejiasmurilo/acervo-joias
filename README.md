@@ -2,17 +2,17 @@
 
 Sistema interno com catálogo visual, controle de estoque, dashboard e sugestão de compras.
 
-## Arquitetura (aprovada em 19/12/2026)
+## Arquitetura (aprovada em 19/12/2026, separada em front e back em 26/12/2026)
 
 ```
-Celular / Tablet / PC ──► App web instalável (PWA) ──► Supabase
-                                                      ├─ PostgreSQL: dados oficiais, regras, transações
-                                                      ├─ Auth: login individual por e-mail e senha
-                                                      └─ Storage: fotografias
-Excel 365 (desktop) ◄── Power Query, só leitura ◄── API com código de conexão revogável
+Celular / Tablet / PC ──► frontend (React) ──► backend (Node + Express) ──► Supabase
+                                                                          ├─ PostgreSQL: dados oficiais, regras, transações
+                                                                          ├─ Auth: login individual por e-mail e senha
+                                                                          └─ Storage: fotografias
+Excel 365 (desktop) ◄── Power Query, só leitura, com código de conexão revogável ◄── Supabase
 ```
 
-O banco é a única fonte oficial. As regras críticas (IDs, saldo, permissões, histórico) ficam no próprio banco, não na tela. O Excel só lê.
+O banco é a única fonte oficial. As regras críticas (IDs, saldo, permissões, histórico) ficam no próprio banco, não na tela nem na API. A API repassa cada pedido com o login de quem pediu, e o banco decide o que a pessoa pode ver e fazer. Por isso ela usa só a chave pública do Supabase, nunca a `service_role`. O Excel só lê.
 
 ## Decisões de negócio aprovadas
 - **Modelo + variante:** o modelo aparece no catálogo, e cada medida ou cor é uma variante com ID e estoque próprios.
@@ -23,39 +23,45 @@ O banco é a única fonte oficial. As regras críticas (IDs, saldo, permissões,
 
 ## Estrutura
 ```
-src/                   app web (React + TypeScript): catálogo, cadastro, pendências, famílias
-src/telas/             uma tela por arquivo
-supabase/migrations/   SQL do banco, aplicado em ordem
-tests/                 testes automáticos das regras do banco
-dev/                   ambiente local com dados fictícios (só para desenvolvimento)
-excel/                 planilha GESTAO_ESTOQUE_PIERCING.xlsx e o script que a gera
-docs/                  documentação técnica, implantação (IMPLANTACAO.md) e manual de uso (MANUAL_DE_USO.md)
-public/                ícones e manifesto do app instalável
+frontend/                      site em React (JavaScript, Vite)
+  src/api.js                   única saída do site: sessão, pedidos à API e mensagens de erro
+  src/telas/                   uma tela por arquivo
+  public/                      ícones, manifesto do app instalável e cabeçalhos de segurança
+backend/                       API em Node + Express
+  src/app.js                   monta a aplicação
+  src/rotas/                   sessao, joias, estoque, cadastros e equipe
+  src/worker.js                entrada para o Cloudflare
+  supabase/migrations/         SQL do banco, aplicado em ordem
+  tests/                       testes da API e das regras do banco
+  dev/                         ambiente local com dados fictícios (só para desenvolvimento)
+excel/                         planilha GESTAO_ESTOQUE_PIERCING.xlsx e o script que a gera
+docs/                          documentação técnica, implantação e manual de uso
+wrangler.jsonc                 publicação do site e da API no Cloudflare
 ```
 
 ## Rodar o app nesta máquina (dados fictícios)
 ```
-npm install
-npm run dev
+npm install      # na pasta principal: instala o frontend e o backend
+npm run dev      # sobe o banco local, a API (porta 3001) e o site (porta 5173)
 ```
-Abre em http://localhost:5173 com um banco descartável, recriado a cada início. Ele contém joias, famílias e usuários de teste definidos em `dev/seed.sql` (os logins e a senha de teste estão no começo desse arquivo). Uma faixa no topo avisa que os dados são fictícios.
+Abre em http://localhost:5173 com um banco descartável, recriado a cada início. Ele contém joias, famílias e usuários de teste definidos em `backend/dev/seed.sql` (os logins e a senha de teste estão no começo desse arquivo). Uma faixa no topo avisa que os dados são fictícios.
 
 O ambiente local imita o Supabase: PostgreSQL 17 com as mesmas migrações, o PostgREST (o mesmo servidor de dados do Supabase) e versões simplificadas do login e do envio de fotos. O PostgREST 16.8 precisa estar em `%TEMP%\postgrest-v16.8\postgrest.exe` (ou no caminho da variável `POSTGREST_BIN`).
 
 ## Publicar com o Supabase de verdade
 O passo a passo completo, com o primeiro administrador, o backup e a recuperação, está em `docs/IMPLANTACAO.md`. Em resumo:
-1. Criar o projeto no Supabase (região São Paulo) e executar as migrações de `supabase/migrations/`, em ordem.
+1. Criar o projeto no Supabase (região São Paulo) e executar as migrações de `backend/supabase/migrations/`, em ordem.
 2. Desligar o cadastro público em Authentication e cadastrar o endereço do site.
-3. Publicar a pasta `dist/` (gerada por `npm run build`) no Cloudflare (`wrangler.jsonc`), com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (nunca a `service_role`).
+3. Publicar o site e a API no Cloudflare (`npm run build` e `npx wrangler deploy`), com os segredos `SUPABASE_URL` e `SUPABASE_ANON_KEY` (nunca a `service_role`).
 
 ## Testes
-Requer Node.js 20 ou mais recente.
+Requer Node.js 22 ou mais recente.
 ```
-npm test            # tudo
-npm run test:app    # regras do catálogo (busca, filtros, disponibilidade, prefixos)
-npm run test:db     # regras do banco
+npm test                 # tudo
+npm test -w frontend     # regras do catálogo (busca, filtros, disponibilidade, prefixos)
+npm test -w backend      # API e regras do banco
 ```
-Os testes sobem um PostgreSQL 17 real e descartável (mesma versão do Supabase), aplicam as migrações e verificam IDs, saldo, concorrência, permissões e auditoria. Todos os dados usados nos testes são fictícios e somem ao final. No Windows, a primeira execução copia os binários do PostgreSQL (cerca de 100 MB) para a pasta temporária, porque o caminho do projeto pode passar do limite de 260 caracteres.
+Os testes do banco sobem um PostgreSQL 17 real e descartável (mesma versão do Supabase), aplicam as migrações e verificam IDs, saldo, concorrência, permissões e auditoria. Todos os dados usados nos testes são fictícios e somem ao final. No Windows, a primeira execução copia os binários do PostgreSQL (cerca de 100 MB) para a pasta temporária, porque o caminho do projeto pode passar do limite de 260 caracteres.
 
 ## Andamento
 | Etapa | Situação |

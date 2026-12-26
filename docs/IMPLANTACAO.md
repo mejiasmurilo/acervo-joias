@@ -1,13 +1,13 @@
 # Implantação, backup e manutenção
 
-Este guia leva o sistema do ambiente local para o uso real. Cada passo que cria conta, contrata plano ou publica o site é feito por você. Nenhum dado fictício vai para o Supabase: as joias e os usuários de teste ficam só em `dev/seed.sql`, que as migrações não usam.
+Este guia leva o sistema do ambiente local para o uso real. Cada passo que cria conta, contrata plano ou publica o site é feito por você. Nenhum dado fictício vai para o Supabase: as joias e os usuários de teste ficam só em `backend/dev/seed.sql`, que as migrações não usam.
 
 Antes de começar, confira no painel do Supabase os nomes dos menus e os limites do seu plano. Este guia foi escrito em dezembro de 2026, e o painel muda com o tempo.
 
 ## 1. Banco de dados (Supabase)
 
 1. Crie o projeto no Supabase, na região **South America (São Paulo)**. Guarde a senha do banco num gerenciador de senhas: ela é necessária para o backup.
-2. Em **SQL Editor**, cole e execute cada arquivo de `supabase/migrations/`, **um por vez e em ordem** (do `…0001` ao `…0006`). Se um deles der erro, pare e não execute os seguintes.
+2. Em **SQL Editor**, cole e execute cada arquivo de `backend/supabase/migrations/`, **um por vez e em ordem** (do `…0001` ao `…0006`). Se um deles der erro, pare e não execute os seguintes.
 3. Em **Authentication > Sign In / Providers**:
    - desligue **Allow new users to sign up**. Só entra quem for convidado;
    - mantenha o provedor **Email** ligado;
@@ -17,26 +17,38 @@ Antes de começar, confira no painel do Supabase os nomes dos menus e os limites
 
    **Sem domínio e sem custo:** em **Authentication > Users > Add user > Create new user**, crie cada conta com a confirmação automática do e-mail ligada, e peça para a própria pessoa digitar a senha dela. Funciona sem enviar e-mail, mas o "Esqueci minha senha" não vai funcionar para a equipe até você configurar o envio.
 
-## 2. Site (Cloudflare, plano gratuito)
+## 2. Site e API (Cloudflare, plano gratuito)
 
-O app não tem um servidor próprio: o site vai para o Cloudflare (Workers, com arquivos estáticos), e o Supabase faz o papel do back-end (login, dados, regras e fotos). O `wrangler.jsonc` define o nome do site e envia **só a pasta `dist/`**. O `public/_headers` aplica os cabeçalhos de segurança.
+O site (`frontend/`) e a API Express (`backend/`) são publicados juntos, no mesmo endereço: o Cloudflare Workers entrega as páginas e executa a API em `/api`. O `wrangler.jsonc` define o nome, o que é enviado e o limite de tentativas de login (10 por minuto para cada IP e e-mail). O `frontend/public/_headers` aplica os cabeçalhos de segurança.
 
-1. Copie `.env.example` para `.env.production.local` e preencha a URL e a chave **anon** (ou "publishable"), de **Project Settings > API** no Supabase. **Nunca use a `service_role`.** Não chame o arquivo de `.env`: ele faria o ambiente local de testes apontar para o banco real.
+1. Na pasta principal, instale as dependências e gere o site:
+   ```powershell
+   npm install
+   ```
+   ```powershell
+   npm run build
+   ```
 2. Entre na sua conta do Cloudflare. O comando abre o navegador para você autorizar:
    ```powershell
    npx wrangler login
    ```
-3. Gere o site. A chave entra nele nesta hora, então repita este passo sempre que mudar o `.env.production.local`:
-   ```powershell
-   npm run build
-   ```
-4. Publique:
+3. Publique e anote o endereço que aparece no fim (`https://acervo.SUA-CONTA.workers.dev`):
    ```powershell
    npx wrangler deploy
    ```
-5. Anote o endereço que aparece no fim (`https://acervo.SUA-CONTA.workers.dev`) e cadastre-o no passo 1.4 do Supabase.
+4. Informe à API qual é o Supabase. Cada comando pede o valor, que está em **Project Settings > API**. Use a chave **anon** (ou "publishable"), **nunca a `service_role`**:
+   ```powershell
+   npx wrangler secret put SUPABASE_URL
+   ```
+   ```powershell
+   npx wrangler secret put SUPABASE_ANON_KEY
+   ```
+   Esses valores ficam guardados no Cloudflare e valem para as próximas publicações.
+5. Cadastre o endereço do site no passo 1.4 do Supabase. Os links de convite e de senha nova usam o **Site URL** de lá.
 
-Para publicar uma versão nova, repita os passos 3 e 4. Para voltar à anterior, use `npx wrangler rollback`. O endereço `workers.dev` é gratuito; um domínio próprio pode ser ligado depois no painel do Cloudflare.
+Para publicar uma versão nova, rode `npm run build` e `npx wrangler deploy`. Para voltar à anterior, use `npx wrangler rollback`. O endereço `workers.dev` é gratuito; um domínio próprio pode ser ligado depois no painel do Cloudflare.
+
+**Limite a observar:** o plano gratuito dá 100 mil pedidos por dia, de sobra para a equipe, e 10 ms de processador por pedido, com tolerância para excessos ocasionais. Medido num computador, listar 900 joias gasta cerca de 7 ms com a API aquecida, mas o primeiro pedido depois de um tempo parado gasta bem mais. Se aparecer o erro **1102** no uso real, será preciso o plano pago do Workers ou outra hospedagem de Node para o `backend/`.
 
 A página pede aos buscadores que não indexem o site (`noindex`), mas quem tiver o endereço vê a tela de login: a proteção dos dados é o login e as regras do banco.
 
@@ -78,7 +90,7 @@ No plano gratuito, **a cópia abaixo é a única proteção contra perda de dado
    ```powershell
    pg_dump "postgresql://postgres.SEU-PROJETO:SENHA@aws-0-sa-east-1.pooler.supabase.com:5432/postgres" --schema=public --schema=relatorios --schema=auth --schema=storage --data-only -f backup-AAAA-MM-DD.sql
    ```
-   Para a estrutura, as próprias migrações em `supabase/migrations/` já servem de cópia.
+   Para a estrutura, as próprias migrações em `backend/supabase/migrations/` já servem de cópia.
 2. **Fotos:** em **Storage > fotos**, baixe a pasta. Ou guarde as fotos originais numa pasta do OneDrive ou do SharePoint.
 3. **Excel:** a planilha atualizada guarda uma cópia de leitura do catálogo, do estoque e das movimentações. Ela ajuda a consultar, mas não substitui o backup do banco.
 
@@ -90,12 +102,12 @@ Guarde as cópias num lugar com acesso restrito: elas têm custos, fornecedores 
 - **Cadastro alterado por engano:** a tabela `auditoria` guarda o valor anterior de cada campo, com data e autor. O administrador consulta pelo **SQL Editor**: `select * from auditoria order by em desc limit 50;`
 - **Pessoa sem acesso:** em **Equipe**, confira se ela está ativa. Se ela esqueceu a senha, é só usar "Esqueci minha senha" na tela de login.
 - **Único administrador sem acesso** (saiu da empresa ou perdeu o e-mail): o banco não deixa desativar o último administrador pelo app. Se o acesso dele se perder, dê o perfil de administrador a outra pessoa pelo SQL Editor, com o comando do passo 3.3 trocando o e-mail.
-- **Perda do banco:** crie um projeto novo, execute as migrações e importe o último `backup-….sql` com `psql`. Depois, atualize as variáveis do site se o endereço do Supabase mudar e gere novos códigos do Excel.
+- **Perda do banco:** crie um projeto novo, execute as migrações e importe o último `backup-….sql` com `psql`. Depois, atualize os segredos do passo 2.4 se o endereço do Supabase mudar e gere novos códigos do Excel.
 
 ## 7. Manutenção
 
-- **Mudança no banco:** sempre como uma migração nova em `supabase/migrations/`, com o número seguinte. Nunca edite uma migração que já foi aplicada. Rode `npm test` antes de aplicar.
-- **Mudança no app:** rode `npm test` e `npm run build`. Depois publique com `npx wrangler deploy`.
+- **Mudança no banco:** sempre como uma migração nova em `backend/supabase/migrations/`, com o número seguinte. Nunca edite uma migração que já foi aplicada. Rode `npm test` antes de aplicar.
+- **Mudança no site ou na API:** rode `npm test` e `npm run build`. Depois publique com `npx wrangler deploy`.
 - **Mudança na planilha:** edite `excel/montar_planilha.ps1` e gere a planilha de novo (veja `docs/EXCEL.md`).
 - **Erros:** a tela **Equipe** mostra os erros inesperados do app, com data, pessoa e tela.
 - **Atualização de dependências:** a cada poucos meses, rode `npm outdated`, atualize com cuidado e rode os testes.
