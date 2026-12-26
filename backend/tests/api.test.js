@@ -20,11 +20,11 @@ before(async () => {
   supabase = await ouvir(http.createServer(async (req, res) => {
     let corpo = '';
     for await (const p of req) corpo += p;
-    pedidos.push({ metodo: req.method, url: decodeURIComponent(req.url), auth: req.headers.authorization, corpo });
+    pedidos.push({ metodo: req.method, url: decodeURIComponent(req.url), auth: req.headers.authorization, apikey: req.headers.apikey, corpo });
     const { status = 200, json = [], cabecalhos = {} } = resposta;
     res.writeHead(status, { 'Content-Type': 'application/json', ...cabecalhos }).end(status === 204 ? undefined : JSON.stringify(json));
   }));
-  servidor = await ouvir(criarApp({ url: `http://localhost:${supabase.address().port}`, chave: 'chave-publica', permitirLogin: (req, email) => email !== 'bloqueada@teste.local' }));
+  servidor = await ouvir(criarApp({ url: `http://localhost:${supabase.address().port}`, chave: 'sb_publishable_teste', permitirLogin: (req, email) => email !== 'bloqueada@teste.local' }));
   base = `http://localhost:${servidor.address().port}/api`;
 });
 beforeEach(() => { pedidos = []; resposta = {}; });
@@ -87,6 +87,7 @@ describe('API', () => {
     const r = await tentar('a@teste.local');
     assert.equal(r.status, 400);
     assert.equal((await r.json()).code, 'invalid_credentials');
+    assert.equal(pedidos[0].apikey, 'sb_publishable_teste');
   });
 
   it('login na Vercel: 10 tentativas por minuto para cada IP e e-mail', (t) => {

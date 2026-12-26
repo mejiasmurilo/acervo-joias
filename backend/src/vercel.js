@@ -14,6 +14,7 @@ export function permitirLogin(req, email) {
 
 export default criarApp({
   url: process.env.SUPABASE_URL?.trim().replace(/\/+$/, ''),
-  chave: process.env.SUPABASE_ANON_KEY?.trim(),
+  // PUBLISHABLE é o nome novo da chave pública, preenchido pela integração Vercel + Supabase; ANON é o antigo.
+  chave: (process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY)?.trim(),
   permitirLogin,
 });

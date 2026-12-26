@@ -15,7 +15,7 @@ export function criarApp({ url, chave, permitirLogin }) {
   api.use((req, res, seguir) => { res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); seguir(); });
   api.use(express.json({ limit: '100kb' }));
   api.use((req, res, seguir) => {
-    if (!url || !chave) throw new ErroHttp(503, 'sem_configuracao', 'Falta configurar SUPABASE_URL e SUPABASE_ANON_KEY (veja docs/IMPLANTACAO.md).');
+    if (!url || !chave) throw new ErroHttp(503, 'sem_configuracao', 'Falta configurar SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY (veja docs/IMPLANTACAO.md).');
     seguir();
   });
 

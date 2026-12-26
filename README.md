@@ -53,7 +53,7 @@ O ambiente local imita o Supabase: PostgreSQL 17 com as mesmas migrações, o Po
 O passo a passo completo, com o primeiro administrador, o backup e a recuperação, está em `docs/IMPLANTACAO.md`. Em resumo:
 1. Criar o projeto no Supabase (região São Paulo) e executar as migrações de `backend/supabase/migrations/`, em ordem.
 2. Desligar o cadastro público em Authentication e cadastrar o endereço do site.
-3. Publicar o site e a API na Vercel, num projeto só (Root Directory `frontend`), com as variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` (nunca a `service_role`).
+3. Publicar o site e a API na Vercel, num projeto só (Root Directory `frontend`), com as variáveis `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (nunca a `service_role`).
 
 ## Testes
 Requer Node.js 22 ou mais recente.
