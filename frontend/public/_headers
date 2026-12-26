@@ -1,0 +1,8 @@
+# Cabeçalhos de segurança aplicados pelo Cloudflare às páginas do site.
+/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(self)
+  X-Robots-Tag: noindex, nofollow

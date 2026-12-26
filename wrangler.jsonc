@@ -1,6 +1,12 @@
 {
-  // Publicação no Cloudflare: só a pasta dist/ sobe. O nome vira parte do endereço do site.
+  // Publicação no Cloudflare: o site pronto (frontend/dist) e a API Express no mesmo endereço.
+  // O nome vira parte do endereço do site.
   "name": "acervo",
+  "main": "backend/src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist" }
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./frontend/dist", "run_worker_first": ["/api/*"] },
+  // No máximo 10 tentativas de login por minuto para cada IP + e-mail.
+  "ratelimits": [{ "name": "LIMITE_LOGIN", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
+  "observability": { "enabled": true }
 }
