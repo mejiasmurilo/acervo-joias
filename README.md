@@ -26,17 +26,18 @@ O banco é a única fonte oficial. As regras críticas (IDs, saldo, permissões,
 frontend/                      site em React (JavaScript, Vite)
   src/api.js                   única saída do site: sessão, pedidos à API e mensagens de erro
   src/telas/                   uma tela por arquivo
-  public/                      ícones, manifesto do app instalável e cabeçalhos de segurança
+  public/                      ícones e manifesto do app instalável
+  api/index.js e vercel.json   publicação do site e da API na Vercel
 backend/                       API em Node + Express
   src/app.js                   monta a aplicação
   src/rotas/                   sessao, joias, estoque, cadastros e equipe
-  src/worker.js                entrada para o Cloudflare
+  src/vercel.js, worker.js     entradas para a Vercel e para o Cloudflare
   supabase/migrations/         SQL do banco, aplicado em ordem
   tests/                       testes da API e das regras do banco
   dev/                         ambiente local com dados fictícios (só para desenvolvimento)
 excel/                         planilha GESTAO_ESTOQUE_PIERCING.xlsx e o script que a gera
 docs/                          documentação técnica, implantação e manual de uso
-wrangler.jsonc                 publicação do site e da API no Cloudflare
+wrangler.jsonc                 publicação alternativa no Cloudflare
 ```
 
 ## Rodar o app nesta máquina (dados fictícios)
@@ -52,7 +53,7 @@ O ambiente local imita o Supabase: PostgreSQL 17 com as mesmas migrações, o Po
 O passo a passo completo, com o primeiro administrador, o backup e a recuperação, está em `docs/IMPLANTACAO.md`. Em resumo:
 1. Criar o projeto no Supabase (região São Paulo) e executar as migrações de `backend/supabase/migrations/`, em ordem.
 2. Desligar o cadastro público em Authentication e cadastrar o endereço do site.
-3. Publicar o site e a API no Cloudflare (`npm run build` e `npx wrangler deploy`), com os segredos `SUPABASE_URL` e `SUPABASE_ANON_KEY` (nunca a `service_role`).
+3. Publicar o site e a API na Vercel, num projeto só (Root Directory `frontend`), com as variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` (nunca a `service_role`).
 
 ## Testes
 Requer Node.js 22 ou mais recente.

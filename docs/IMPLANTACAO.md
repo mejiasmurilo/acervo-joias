@@ -17,9 +17,25 @@ Antes de começar, confira no painel do Supabase os nomes dos menus e os limites
 
    **Sem domínio e sem custo:** em **Authentication > Users > Add user > Create new user**, crie cada conta com a confirmação automática do e-mail ligada, e peça para a própria pessoa digitar a senha dela. Funciona sem enviar e-mail, mas o "Esqueci minha senha" não vai funcionar para a equipe até você configurar o envio.
 
-## 2. Site e API (Cloudflare, plano gratuito)
+## 2. Site e API (Vercel)
 
-O site (`frontend/`) e a API Express (`backend/`) são publicados juntos, no mesmo endereço: o Cloudflare Workers entrega as páginas e executa a API em `/api`. O `wrangler.jsonc` define o nome, o que é enviado e o limite de tentativas de login (10 por minuto para cada IP e e-mail). O `frontend/public/_headers` aplica os cabeçalhos de segurança.
+O site (`frontend/`) e a API Express (`backend/`) ficam no mesmo projeto da Vercel e no mesmo endereço: o `frontend/vercel.json` manda tudo o que chega em `/api` para o Express, aplica os cabeçalhos de segurança e roda a API em São Paulo, perto do banco. Não é preciso criar um segundo projeto.
+
+**Atenção ao plano:** o Hobby (gratuito) da Vercel é só para uso pessoal e não comercial. Para o uso real do estúdio, assine o plano Pro ou use o Cloudflare (seção 2-B).
+
+1. No projeto da Vercel, em **Settings > Build and Deployment**, confira se **Root Directory** é `frontend` e se a opção de incluir arquivos de fora dessa pasta está ligada (é o padrão).
+2. Em **Settings > Environment Variables**, crie as duas variáveis, com os valores de **Project Settings > API** do Supabase:
+   - `SUPABASE_URL`: o endereço do projeto (`https://….supabase.co`);
+   - `SUPABASE_ANON_KEY`: a chave **anon** (ou "publishable"). **Nunca a `service_role`.**
+3. Em **Deployments**, abra o último e escolha **Redeploy**: as variáveis só valem para publicações novas.
+4. Abra `https://SEU-SITE.vercel.app/api/eu`. O certo é aparecer "Entre no sistema para continuar". Se aparecer "Falta configurar SUPABASE_URL…", volte ao passo 2.
+5. Cadastre o endereço do site no passo 1.4 do Supabase. Os links de convite e de senha nova usam o **Site URL** de lá.
+
+Cada `git push` no `main` publica uma versão nova. Para voltar à anterior, use **Instant Rollback** no painel.
+
+## 2-B. Alternativa gratuita para uso comercial (Cloudflare)
+
+O mesmo código roda no Cloudflare Workers. O `wrangler.jsonc` define o nome, o que é enviado e o limite de tentativas de login (10 por minuto para cada IP e e-mail). O `frontend/public/_headers` aplica os cabeçalhos de segurança.
 
 1. Na pasta principal, instale as dependências e gere o site:
    ```powershell
@@ -102,12 +118,12 @@ Guarde as cópias num lugar com acesso restrito: elas têm custos, fornecedores 
 - **Cadastro alterado por engano:** a tabela `auditoria` guarda o valor anterior de cada campo, com data e autor. O administrador consulta pelo **SQL Editor**: `select * from auditoria order by em desc limit 50;`
 - **Pessoa sem acesso:** em **Equipe**, confira se ela está ativa. Se ela esqueceu a senha, é só usar "Esqueci minha senha" na tela de login.
 - **Único administrador sem acesso** (saiu da empresa ou perdeu o e-mail): o banco não deixa desativar o último administrador pelo app. Se o acesso dele se perder, dê o perfil de administrador a outra pessoa pelo SQL Editor, com o comando do passo 3.3 trocando o e-mail.
-- **Perda do banco:** crie um projeto novo, execute as migrações e importe o último `backup-….sql` com `psql`. Depois, atualize os segredos do passo 2.4 se o endereço do Supabase mudar e gere novos códigos do Excel.
+- **Perda do banco:** crie um projeto novo, execute as migrações e importe o último `backup-….sql` com `psql`. Depois, atualize as variáveis do passo 2.2 se o endereço do Supabase mudar e gere novos códigos do Excel.
 
 ## 7. Manutenção
 
 - **Mudança no banco:** sempre como uma migração nova em `backend/supabase/migrations/`, com o número seguinte. Nunca edite uma migração que já foi aplicada. Rode `npm test` antes de aplicar.
-- **Mudança no site ou na API:** rode `npm test` e `npm run build`. Depois publique com `npx wrangler deploy`.
+- **Mudança no site ou na API:** rode `npm test` e `npm run build`. Depois envie para o GitHub: a Vercel publica sozinha.
 - **Mudança na planilha:** edite `excel/montar_planilha.ps1` e gere a planilha de novo (veja `docs/EXCEL.md`).
 - **Erros:** a tela **Equipe** mostra os erros inesperados do app, com data, pessoa e tela.
 - **Atualização de dependências:** a cada poucos meses, rode `npm outdated`, atualize com cuidado e rode os testes.

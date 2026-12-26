@@ -3,6 +3,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { criarApp } from '../src/app.js';
+import { permitirLogin } from '../src/vercel.js';
 
 const TOKEN = `x.${Buffer.from(JSON.stringify({ sub: 'pessoa-1' })).toString('base64url')}.x`;
 const ID = '00000000-0000-4000-8000-000000000001';
@@ -23,7 +24,7 @@ before(async () => {
     const { status = 200, json = [], cabecalhos = {} } = resposta;
     res.writeHead(status, { 'Content-Type': 'application/json', ...cabecalhos }).end(status === 204 ? undefined : JSON.stringify(json));
   }));
-  servidor = await ouvir(criarApp({ url: `http://localhost:${supabase.address().port}`, chave: 'chave-publica', permitirLogin: (quem) => !quem.includes('bloqueada@') }));
+  servidor = await ouvir(criarApp({ url: `http://localhost:${supabase.address().port}`, chave: 'chave-publica', permitirLogin: (req, email) => email !== 'bloqueada@teste.local' }));
   base = `http://localhost:${servidor.address().port}/api`;
 });
 beforeEach(() => { pedidos = []; resposta = {}; });
@@ -86,5 +87,16 @@ describe('API', () => {
     const r = await tentar('a@teste.local');
     assert.equal(r.status, 400);
     assert.equal((await r.json()).code, 'invalid_credentials');
+  });
+
+  it('login na Vercel: 10 tentativas por minuto para cada IP e e-mail', (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: 0 });
+    const de = (ip) => ({ headers: { 'x-real-ip': ip } });
+    for (let i = 0; i < 10; i++) assert.ok(permitirLogin(de('1.1.1.1'), 'a@teste.local'));
+    assert.equal(permitirLogin(de('1.1.1.1'), 'a@teste.local'), false);
+    assert.ok(permitirLogin(de('1.1.1.1'), 'b@teste.local'));
+    assert.ok(permitirLogin(de('2.2.2.2'), 'a@teste.local'));
+    t.mock.timers.tick(60_000);
+    assert.ok(permitirLogin(de('1.1.1.1'), 'a@teste.local'));
   });
 });

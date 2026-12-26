@@ -18,7 +18,7 @@ export function rotasPublicas(config) {
   // O Supabase limita as tentativas por IP, mas agora vê só o IP deste servidor: o limite por pessoa é feito aqui.
   r.post('/entrar', async (req, res) => {
     const email = texto(req.body?.email, 'o e-mail').trim(), password = texto(req.body?.senha, 'a senha');
-    if (!await config.permitirLogin(`${req.headers['cf-connecting-ip']} ${email.toLowerCase()}`)) {
+    if (!await config.permitirLogin(req, email.toLowerCase())) {
       throw new ErroHttp(429, 'muitas_tentativas', 'Muitas tentativas seguidas. Espere um minuto e tente de novo.');
     }
     res.json(sessaoDe(await conectar(config).auth.signInWithPassword({ email, password })));

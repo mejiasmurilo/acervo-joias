@@ -6,7 +6,7 @@ import estoque from './rotas/estoque.js';
 import cadastros from './rotas/cadastros.js';
 import equipe from './rotas/equipe.js';
 
-// permitirLogin(quem) devolve false quando a pessoa já tentou vezes demais.
+// permitirLogin(req, email) devolve false quando a pessoa já tentou vezes demais.
 export function criarApp({ url, chave, permitirLogin }) {
   const app = express();
   app.disable('x-powered-by');
