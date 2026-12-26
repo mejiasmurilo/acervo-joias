@@ -6,7 +6,7 @@ Antes de começar, confira no painel do Supabase os nomes dos menus e os limites
 
 ## 1. Banco de dados (Supabase)
 
-1. Crie o projeto pela Vercel: abra o seu projeto, vá em **Storage**, escolha **Supabase** e crie o banco no plano gratuito, na região **South America (São Paulo)**, ligado ao projeto do site. Assim a Vercel preenche as variáveis do passo 2.2 sozinha. Depois, em **Storage**, abra o banco e clique em **Open in Supabase** para os próximos passos. (Se preferir criar direto em supabase.com, preencha as variáveis à mão.)
+1. Crie o projeto pela Vercel: abra o projeto do backend, vá em **Storage**, escolha **Supabase** e crie o banco no plano gratuito, na região **South America (São Paulo)**, ligado ao projeto do backend. Assim a Vercel preenche as variáveis do passo 2.2 sozinha. Depois, em **Storage**, abra o banco e clique em **Open in Supabase** para os próximos passos. (Se preferir criar direto em supabase.com, preencha as variáveis à mão.)
 2. Em **SQL Editor**, cole e execute cada arquivo de `backend/supabase/migrations/`, **um por vez e em ordem** (do `…0001` ao `…0006`). Se um deles der erro, pare e não execute os seguintes.
 3. Em **Authentication > Sign In / Providers**:
    - desligue **Allow new users to sign up**. Só entra quem for convidado;
@@ -19,16 +19,23 @@ Antes de começar, confira no painel do Supabase os nomes dos menus e os limites
 
 ## 2. Site e API (Vercel)
 
-O site (`frontend/`) e a API Express (`backend/`) ficam no mesmo projeto da Vercel e no mesmo endereço: o `frontend/vercel.json` manda tudo o que chega em `/api` para o Express, aplica os cabeçalhos de segurança e roda a API em São Paulo, perto do banco. Não é preciso criar um segundo projeto.
+São dois projetos na Vercel, ligados ao mesmo repositório:
+
+| Projeto | Root Directory | Função |
+|---|---|---|
+| `acervo-joias` | `frontend` | o site, no endereço que a equipe usa |
+| `acervo-joia-backend` | `backend` | a API Express, ligada ao banco |
+
+O site manda tudo o que chega em `/api` para o projeto do backend. O endereço dele está no `frontend/vercel.json`: se o projeto do backend mudar de nome, troque lá também. A API roda em São Paulo, perto do banco.
 
 **Atenção ao plano:** o Hobby (gratuito) da Vercel é só para uso pessoal e não comercial. Para o uso real do estúdio, assine o plano Pro ou use o Cloudflare (seção 2-B).
 
-1. No projeto da Vercel, em **Settings > Build and Deployment**, confira se **Root Directory** é `frontend` e se a opção de incluir arquivos de fora dessa pasta está ligada (é o padrão).
-2. Em **Settings > Environment Variables**, confira se existem as duas variáveis abaixo. Se o banco não foi criado pela Vercel, crie-as com os valores de **Project Settings > API Keys** do Supabase:
+1. Em cada projeto, em **Settings > Build and Deployment**, confira o **Root Directory** da tabela e se a opção de incluir arquivos de fora dessa pasta está ligada (é o padrão).
+2. No projeto do **backend**, em **Settings > Environment Variables**, confira se existem as duas variáveis abaixo. Se o banco não foi criado pela Vercel, crie-as com os valores de **Project Settings > API Keys** do Supabase:
    - `SUPABASE_URL`: o endereço do projeto (`https://….supabase.co`);
    - `SUPABASE_PUBLISHABLE_KEY`: a chave pública (`sb_publishable_…`). O sistema não usa a chave secreta.
-3. Em **Deployments**, abra o último e escolha **Redeploy**: as variáveis só valem para publicações novas.
-4. Abra `https://SEU-SITE.vercel.app/api/eu`. O certo é aparecer "Entre no sistema para continuar". Se aparecer "Falta configurar SUPABASE_URL…", volte ao passo 2.
+3. Se mudou alguma variável, abra **Deployments** no projeto do backend e escolha **Redeploy**: elas só valem para publicações novas.
+4. Abra `https://acervo-joias.vercel.app/api/eu`. O certo é aparecer "Entre no sistema para continuar". Se aparecer "Falta configurar SUPABASE_URL…", volte ao passo 2.
 5. Cadastre o endereço do site no passo 1.4 do Supabase. Os links de convite e de senha nova usam o **Site URL** de lá.
 
 Cada `git push` no `main` publica uma versão nova. Para voltar à anterior, use **Instant Rollback** no painel.

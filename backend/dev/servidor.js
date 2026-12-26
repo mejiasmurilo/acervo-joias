@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, extname, join } from 'node:path';
 import pg from 'pg';
 import { executar, iniciarPostgres, pastaBinarios, raiz } from './postgres.js';
-import { criarApp } from '../src/app.js';
+import { criarApp } from '../src/criarApp.js';
 
 const PORTA_SUPABASE = 54321, PORTA_PG = 54322, PORTA_REST = 54323, PORTA_API = 3001, PORTA_APP = 5173;
 const SEGREDO = 'segredo-somente-do-ambiente-local-de-desenvolvimento';

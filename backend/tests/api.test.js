@@ -2,8 +2,8 @@
 import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { criarApp } from '../src/app.js';
-import { permitirLogin } from '../src/vercel.js';
+import { criarApp } from '../src/criarApp.js';
+import { permitirLogin } from '../src/index.js';
 
 const TOKEN = `x.${Buffer.from(JSON.stringify({ sub: 'pessoa-1' })).toString('base64url')}.x`;
 const ID = '00000000-0000-4000-8000-000000000001';

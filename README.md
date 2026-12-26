@@ -27,11 +27,11 @@ frontend/                      site em React (JavaScript, Vite)
   src/api.js                   única saída do site: sessão, pedidos à API e mensagens de erro
   src/telas/                   uma tela por arquivo
   public/                      ícones e manifesto do app instalável
-  api/index.js e vercel.json   publicação do site e da API na Vercel
+  vercel.json                  publicação do site e endereço da API
 backend/                       API em Node + Express
-  src/app.js                   monta a aplicação
+  src/criarApp.js              monta a aplicação
   src/rotas/                   sessao, joias, estoque, cadastros e equipe
-  src/vercel.js, worker.js     entradas para a Vercel e para o Cloudflare
+  src/index.js, worker.js      entradas para a Vercel e para o Cloudflare
   supabase/migrations/         SQL do banco, aplicado em ordem
   tests/                       testes da API e das regras do banco
   dev/                         ambiente local com dados fictícios (só para desenvolvimento)
@@ -53,7 +53,7 @@ O ambiente local imita o Supabase: PostgreSQL 17 com as mesmas migrações, o Po
 O passo a passo completo, com o primeiro administrador, o backup e a recuperação, está em `docs/IMPLANTACAO.md`. Em resumo:
 1. Criar o projeto no Supabase (região São Paulo) e executar as migrações de `backend/supabase/migrations/`, em ordem.
 2. Desligar o cadastro público em Authentication e cadastrar o endereço do site.
-3. Publicar o site e a API na Vercel, num projeto só (Root Directory `frontend`), com as variáveis `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (nunca a `service_role`).
+3. Publicar o site e a API na Vercel, em dois projetos (Root Directory `frontend` e `backend`). O do backend leva as variáveis `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (nunca a `service_role`).
 
 ## Testes
 Requer Node.js 22 ou mais recente.

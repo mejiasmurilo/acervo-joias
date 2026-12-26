@@ -1,7 +1,7 @@
 // Entrada do Cloudflare Workers: a mesma aplicação Express dos testes e do ambiente local.
 import { httpServerHandler } from 'cloudflare:node';
 import { env } from 'cloudflare:workers';
-import { criarApp } from './app.js';
+import { criarApp } from './criarApp.js';
 
 criarApp({
   url: env.SUPABASE_URL?.replace(/\/+$/, ''),
