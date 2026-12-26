@@ -1,0 +1,6 @@
+{
+  // Publicação no Cloudflare: só a pasta dist/ sobe. O nome vira parte do endereço do site.
+  "name": "acervo",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

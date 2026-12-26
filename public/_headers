@@ -1,0 +1,7 @@
+# Cabeçalhos de segurança aplicados pelo Cloudflare.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(self)
+  X-Robots-Tag: noindex, nofollow
